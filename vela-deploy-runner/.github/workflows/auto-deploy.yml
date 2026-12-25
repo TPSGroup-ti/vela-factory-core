@@ -1,1 +1,25 @@
+name: Vela Auto-Deploy Dispatch
+
+on:
+  repository_dispatch:
+    types: [ deploy-vela ]
+  workflow_dispatch:
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify Vela Deploy Endpoint
+        env:
+          DEPLOY_WEBHOOK_URL: ${{ secrets.VELA_DEPLOY_WEBHOOK_URL }}
+          VELA_KEY: ${{ secrets.VELA_KEY }}
+        run: |
+          if [ -z "$DEPLOY_WEBHOOK_URL" ]; then
+            echo "Set VELA_DEPLOY_WEBHOOK_URL secret to trigger remote deploy."
+            exit 0
+          fi
+          curl -sf -X POST "$DEPLOY_WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -H "X-Vela-Key: $VELA_KEY" \
+            -d "{\"event\":\"deploy-vela\",\"sha\":\"${{ github.sha }}\"}"
 
