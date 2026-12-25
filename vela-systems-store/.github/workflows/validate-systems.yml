@@ -1,1 +1,25 @@
+name: Validate Vela Generated Systems
+
+on:
+  push:
+    branches: [ "main", "vela-auto/**" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile check generated systems
+        run: python -m compileall -q systems
+      - name: Block hardcoded credentials
+        run: |
+          if grep -rnE "(AIza[0-9A-Za-z\-_]{35}|ghp_[0-9A-Za-z]{36}|sk-[A-Za-z0-9]{20,})" systems; then
+            echo "Hardcoded credential blocked!"
+            exit 1
+          fi
 
